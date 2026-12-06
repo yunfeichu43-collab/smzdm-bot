@@ -30,16 +30,20 @@ def save_seen(seen_list):
 
 
 def fetch_rss():
-    req = urllib.request.Request(
+    from curl_cffi import requests
+    resp = requests.get(
         RSS_URL,
+        impersonate="chrome",
         headers={
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
             "Accept": "application/rss+xml, application/xml, text/xml, */*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9",
             "Referer": "https://www.smzdm.com/",
         },
+        timeout=20,
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return resp.read().decode("utf-8", errors="ignore")
+    resp.raise_for_status()
+    return resp.text
+
 
 
 def clean_html(text):
